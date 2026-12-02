@@ -30,12 +30,12 @@ jobs:
 
       - name: Commit updated subscription
         run: |
-          if git diff --quiet -- subscription.txt; then
+          git add subscription.txt
+          if git diff --cached --quiet -- subscription.txt; then
             echo "Subscription has not changed."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add subscription.txt
           git commit -m "chore: update VPN subscription"
           git push
