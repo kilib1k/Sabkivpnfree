@@ -66,7 +66,7 @@ def main() -> int:
             content = decode_subscription(fetch(url), is_base64)
             found = 0
             for raw_line in content.splitlines():
-                line = raw_line.strip().lstrip("\\ufeff")
+                line = raw_line.strip().lstrip("\ufeff")
                 if not line or line.startswith("#"):
                     continue
                 if not line.lower().startswith(SCHEMES):
@@ -92,7 +92,7 @@ def main() -> int:
     random.Random("Sabkivpnfree-server-order-v1").shuffle(entries)
 
     output = Path("subscription.txt")
-    new_content = "\\n".join((*HAPP_METADATA, *entries)) + "\\n"
+    new_content = "\n".join((*HAPP_METADATA, *entries)) + "\n"
     if output.exists() and output.read_text(encoding="utf-8") == new_content:
         print(f"No changes: {len(entries)} unique configs.")
     else:
