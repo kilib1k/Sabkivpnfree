@@ -1,0 +1,41 @@
+name: Update VPN subscription
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-vpn-subscription
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Build subscription
+        run: python scripts/build_subscription.py
+
+      - name: Commit updated subscription
+        run: |
+          if git diff --quiet -- subscription.txt; then
+            echo "Subscription has not changed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add subscription.txt
+          git commit -m "chore: update VPN subscription"
+          git push
