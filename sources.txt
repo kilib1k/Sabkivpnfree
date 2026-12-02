@@ -1,0 +1,7 @@
+# Subscription sources: name | URL | format (plain or base64)
+# Add new sources on separate lines using the same format.
+WHITE-CIDR-RU | https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/WHITE-CIDR-RU-all.txt | plain
+AetrisVPN | https://raw.githubusercontent.com/flaafix/AetrisVPN-white-list-lite/refs/heads/main/AetrisVPN.txt | plain
+VlessForu | https://sub.vlessfo.ru/vlessforu/working_configs.txt | plain
+SubRos LTE | https://subrostunnel.vercel.app/lte.txt | base64
+SubRos GEN | https://subrostunnel.vercel.app/gen.txt | base64
