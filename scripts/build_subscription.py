@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Build a plain-text proxy subscription from upstream sources."""
+"""Build a shuffled plain-text proxy subscription from upstream sources."""
 from __future__ import annotations
 
 import base64
 import binascii
+import random
 import sys
 import urllib.request
 from pathlib import Path
@@ -79,13 +80,17 @@ def main() -> int:
         print(f"Only {len(entries)} configs collected; refusing to overwrite output.", file=sys.stderr)
         return 1
 
+    # Keep a stable randomized order: servers from different sources are mixed,
+    # but identical input produces identical output and avoids needless commits.
+    random.Random("Sabkivpnfree-server-order-v1").shuffle(entries)
+
     output = Path("subscription.txt")
     new_content = "\n".join(entries) + "\n"
     if output.exists() and output.read_text(encoding="utf-8") == new_content:
         print(f"No changes: {len(entries)} unique configs.")
     else:
         output.write_text(new_content, encoding="utf-8")
-        print(f"Wrote {len(entries)} unique configs to {output}.")
+        print(f"Wrote {len(entries)} unique configs in shuffled order to {output}.")
     return 0
 
 if __name__ == "__main__":
