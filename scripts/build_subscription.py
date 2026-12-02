@@ -9,7 +9,6 @@ import urllib.request
 from pathlib import Path
 
 SOURCES = [
-    ("VOID", "https://raw.githubusercontent.com/VOID-Anonymity/V.O.I.D-VPN_Bypass/refs/heads/main/url_work.txt", False),
     ("WHITE-CIDR-RU", "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/WHITE-CIDR-RU-all.txt", False),
     ("AetrisVPN", "https://raw.githubusercontent.com/flaafix/AetrisVPN-white-list-lite/refs/heads/main/AetrisVPN.txt", False),
     ("VlessForu", "https://sub.vlessfo.ru/vlessforu/working_configs.txt", False),
@@ -29,13 +28,11 @@ def decode_subscription(raw: bytes, force_base64: bool) -> str:
         return text
 
     compact = "".join(text.split())
-    # Handle both standard and URL-safe Base64, with or without padding.
     compact += "=" * ((4 - len(compact) % 4) % 4)
     try:
         decoded = base64.b64decode(compact, altchars=b"-_", validate=True)
         return decoded.decode("utf-8-sig")
     except (binascii.Error, UnicodeDecodeError) as exc:
-        # Some providers may switch to a plain-text response.
         if any(line.strip().lower().startswith(SCHEMES) for line in text.splitlines()):
             print("  Base64 not detected; response is already plain text.")
             return text
@@ -64,7 +61,6 @@ def main() -> int:
                 line = raw_line.strip().lstrip("\ufeff")
                 if not line or line.startswith("#"):
                     continue
-                # A client subscription accepts proxy URI records, not CIDR ranges.
                 if not line.lower().startswith(SCHEMES):
                     continue
                 if line not in seen:
