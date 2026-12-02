@@ -9,13 +9,28 @@ import sys
 import urllib.request
 from pathlib import Path
 
-SOURCES = [
-    ("WHITE-CIDR-RU", "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/WHITE-CIDR-RU-all.txt", False),
-    ("AetrisVPN", "https://raw.githubusercontent.com/flaafix/AetrisVPN-white-list-lite/refs/heads/main/AetrisVPN.txt", False),
-    ("VlessForu", "https://sub.vlessfo.ru/vlessforu/working_configs.txt", False),
-    ("SubRos LTE", "https://subrostunnel.vercel.app/lte.txt", True),
-    ("SubRos GEN", "https://subrostunnel.vercel.app/gen.txt", True),
-]
+def load_sources() -> list[tuple[str, str, bool]]:
+    """Read upstream URLs from the repository-level sources.txt file."""
+    source_file = Path(__file__).resolve().parent.parent / "sources.txt"
+    sources: list[tuple[str, str, bool]] = []
+
+    for line_number, raw_line in enumerate(source_file.read_text(encoding="utf-8").splitlines(), 1):
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+
+        parts = [part.strip() for part in line.split("|", 2)]
+        if len(parts) != 3 or not all(parts):
+            raise ValueError(f"{source_file}:{line_number}: expected name | URL | plain/base64")
+
+        name, url, format_name = parts
+        if format_name not in ("plain", "base64"):
+            raise ValueError(f"{source_file}:{line_number}: format must be plain or base64")
+        sources.append((name, url, format_name == "base64"))
+
+    if not sources:
+        raise ValueError(f"No sources configured in {source_file}")
+    return sources
 
 # Happ subscription metadata. Keep these lines at the very beginning of the file.
 HAPP_METADATA = (
@@ -61,7 +76,7 @@ def main() -> int:
     seen: set[str] = set()
     successes = 0
 
-    for name, url, is_base64 in SOURCES:
+    for name, url, is_base64 in load_sources():
         try:
             content = decode_subscription(fetch(url), is_base64)
             found = 0
