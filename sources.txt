@@ -5,3 +5,9 @@ AetrisVPN | https://raw.githubusercontent.com/flaafix/AetrisVPN-white-list-lite/
 VlessForu | https://sub.vlessfo.ru/vlessforu/working_configs.txt | plain
 SubRos LTE | https://subrostunnel.vercel.app/lte.txt | base64
 SubRos GEN | https://subrostunnel.vercel.app/gen.txt | base64
+zieng2 WL | https://raw.githubusercontent.com/zieng2/wl/main/vless_universal.txt | plain
+RKP WL | https://raw.githubusercontent.com/RKPchannel/RKP_bypass_configs/refs/heads/main/whitelist.txt | plain
+FLAT447 WHITE_LITE | https://raw.githubusercontent.com/FLAT447/v2ray-lists/main/WHITE_LITE.txt | plain
+FLAT447 WHITE_FULL | https://raw.githubusercontent.com/FLAT447/v2ray-lists/main/WHITE_FULL.txt | plain
+aviamasters RU | https://raw.githubusercontent.com/aviamastersgh/vpn-free-russia/main/ru_configs.txt | plain
+aviamasters verified | https://raw.githubusercontent.com/aviamastersgh/vpn-free-russia/main/verified_configs.txt | plain
