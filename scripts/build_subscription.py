@@ -17,6 +17,13 @@ SOURCES = [
     ("SubRos GEN", "https://subrostunnel.vercel.app/gen.txt", True),
 ]
 
+# Happ subscription metadata. Keep these lines at the very beginning of the file.
+HAPP_METADATA = (
+    "#profile-title: Whitelist vpns",
+    "#support-url: https://t.me/Kipitiln1k",
+    "#announce: Many-many vpns for whitelist (russia)",
+)
+
 SCHEMES = (
     "vless://", "vmess://", "ss://", "trojan://", "ssr://",
     "hy2://", "hysteria2://", "tuic://", "socks://", "socks5://",
@@ -59,7 +66,7 @@ def main() -> int:
             content = decode_subscription(fetch(url), is_base64)
             found = 0
             for raw_line in content.splitlines():
-                line = raw_line.strip().lstrip("\ufeff")
+                line = raw_line.strip().lstrip("\\ufeff")
                 if not line or line.startswith("#"):
                     continue
                 if not line.lower().startswith(SCHEMES):
@@ -85,12 +92,12 @@ def main() -> int:
     random.Random("Sabkivpnfree-server-order-v1").shuffle(entries)
 
     output = Path("subscription.txt")
-    new_content = "\n".join(entries) + "\n"
+    new_content = "\\n".join((*HAPP_METADATA, *entries)) + "\\n"
     if output.exists() and output.read_text(encoding="utf-8") == new_content:
         print(f"No changes: {len(entries)} unique configs.")
     else:
         output.write_text(new_content, encoding="utf-8")
-        print(f"Wrote {len(entries)} unique configs in shuffled order to {output}.")
+        print(f"Wrote {len(entries)} unique configs with Happ metadata in shuffled order to {output}.")
     return 0
 
 if __name__ == "__main__":
