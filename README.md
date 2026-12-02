@@ -1,11 +1,86 @@
 # Sabkivpnfree
 
-Automatically aggregated plain-text proxy subscription.
+Автоматически обновляемая plain-text подписка с бесплатными VLESS/VMess/Trojan/Hysteria2 конфигами для обхода белых списков в РФ. Собирается из открытых источников скриптом на Python и пересобирается GitHub Actions.
 
-## Subscription URL
+Ссылка для импорта в клиент (Happ, v2rayNG, Hiddify, Karing, NekoBox):
 
-`https://raw.githubusercontent.com/kilib1k/Sabkivpnfree/main/subscription.txt`
+```
+https://raw.githubusercontent.com/kilib1k/Sabkivpnfree/main/subscription.txt
+```
 
-GitHub Actions refreshes the subscription every 5 minutes (GitHub may delay scheduled runs). You can also run the workflow manually from the Actions tab.
+## Что внутри
 
-Only supported proxy URI records are included. CIDR ranges are not proxy nodes and are skipped. Original node URI fragments/names are kept unchanged; exact duplicate lines are removed.
+- `subscription.txt` — готовая подписка: сначала несколько строк метаданных Happ (`#profile-title`, `#support-url`, `#announce`), ниже конфиги, порядок перемешан, чтобы серверы из разных источников не шли блоками
+- `sources.txt` — список апстримов, по строке на источник: `название | URL | формат`
+- `scripts/build_subscription.py` — скрипт сборки
+- `.github/workflows/update-subscription.yml` — расписание и коммит результата
+
+## Как это работает
+
+1. Скрипт читает `sources.txt` и качает каждый источник с таймаутом 35 секунд
+2. Если у источника формат `base64`, тело декодируется; если это уже plain-текст, он берётся как есть
+3. Из ответа отбираются только строки с поддерживаемыми схемами: `vless://`, `vmess://`, `ss://`, `trojan://`, `ssr://`, `hy2://`, `hysteria2://`, `tuic://`, `socks://`, `socks5://`, `wireguard://`, `wg://`
+4. Всё остальное (CIDR-диапазоны, комментарии, мусор) отбрасывается
+5. Одинаковые строки удаляются, поэтому пересекающиеся источники не дают дублей
+6. Порядок перемешивается с фиксированным seed — набор тот же, а файл не меняется зря, если конфиги не поменялись
+7. Если не ответил ни один источник или собралось меньше 5 конфигов, скрипт завершается с ошибкой и оставляет предыдущую подписку как есть
+8. Workflow коммитит изменившийся `subscription.txt` от имени GitHub Actions
+
+## Добавить источник
+
+Открой `sources.txt` и добавь строку в том же формате:
+
+```
+Название | https://example.com/some/sub.txt | plain
+```
+
+Формат — только `plain` или `base64`. Строки, начинающиеся с `#`, игнорируются, так что закомментировать источник можно без удаления. Порядок строк важен: при совпадении конфигов остаётся первый.
+
+## Метаданные Happ
+
+Заголовки профиля лежат в `scripts/build_subscription.py`, в кортеже `HAPP_METADATA`. Меняй там, а не в `subscription.txt` — файл перезаписывается при каждом запуске.
+
+```
+#profile-title: Whitelist vpns
+#support-url: https://t.me/Kipitiln1k
+#announce: Many-many vpns for whitelist (russia)
+```
+
+Заголовки должны стоять выше конфигов, иначе клиент их не подхватит. Кириллицу в `#announce` и `#profile-title` нужно писать в base64: `base64:текст`, иначе в клиенте будут крякозябры.
+
+## Обновление
+
+Workflow запускается по крону `*/5 * * * *` и вручную из вкладки Actions (`workflow_dispatch`). У GitHub планировщик неточный: в пик задержка легко растягивается на 10–30 минут, а после 60 дней без коммитов расписание вообще отключается. Если нужна честная пятиминутка, дёргай `workflow_dispatch` внешним пингом (cron-job.org и подобные):
+
+```
+POST https://api.github.com/repos/kilib1k/Sabkivpnfree/actions/workflows/update-subscription.yml/dispatches
+Authorization: Bearer <fine-grained PAT с Actions: read and write на этот репо>
+Accept: application/vnd.github+json
+Content-Type: application/json
+
+{"ref":"main"}
+```
+
+Ответ `204` — запуск принят. Обычный GET на этот адрес отдаёт `404` — обработчик есть только у POST.
+
+## Локальный запуск
+
+```
+git clone https://github.com/kilib1k/Sabkivpnfree
+cd Sabkivpnfree
+python scripts/build_subscription.py
+```
+
+Зависимостей нет, только стандартная библиотека. Скрипт пишет `subscription.txt` в корне репозитория и печатает по каждому источнику, сколько конфигов он дал, а упавшие помечает как `[WARN]`.
+
+## Ограничения
+
+- Конфиги чужие: живучесть, скорость и отсутствие логов не гарантирует никто, авторы источников могут ротировать ключи и IP в любой момент
+- Подписка не проверяет серверы на доступность — за это отвечает клиент и его пинг
+- Публичный прокси не даёт приватности сам по себе: владелец сервера видит твой трафик на выходе
+- С одним и тем же конфигом лучше не заходить в соцсети и личные аккаунты — так палится IP и нода быстро умирает
+- `profile-update-interval` в клиенте считается в часах, минимум 1, свои 5 минут клиент не умеет
+
+## Лицензия
+
+Скрипт сборки делай с ним что хочешь. За сами конфиги отвечают их авторы из `sources.txt`.
